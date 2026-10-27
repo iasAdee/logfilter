@@ -967,6 +967,16 @@ def get_results_word(excel_data):
         imdgtext = excel_data["IMDG Trenngruppe text"][i]
         ver = excel_data["Verpackungsgruppe"][i]
         
+        p_value_check = excel_data["Mar.Pollutant"][i]
+        
+        p_value_text = ""
+        if pd.notna(p_value_check) and p_value_check == "p" or p_value_check == "P":
+            p_value_text = " MARINE POLLUTANT "
+        else:
+            p_value_text = ""
+            
+        print(f"The p value in excel is : ", p_value_text, "actual value : ", p_value_check)
+        
         
         if pd.notna(ems1) or pd.notna(ems2):
             ems_text = f",EMS NO. {ems1} {ems2}, FLASH POINT "
@@ -1018,7 +1028,7 @@ def get_results_word(excel_data):
                             str(second_word)+""+\
                             str(fourth)+" "+str(third)+" "+\
                                 zettel+ver+\
-                                ems_text +str(tech) +"\n"+str(Flammpunkt)+" "+\
+                                ems_text +str(tech) +"\n"+str(Flammpunkt)+" c.c."+p_value_text+\
                                    gef+imdgtext+"\n\n"
 
             full_string += data_to_add
@@ -1028,7 +1038,7 @@ def get_results_word(excel_data):
             data_to_add = str(zero_word)+" "+str(first_word)+" "+\
                             str(second_word)+" ("+str(get_data)+")\n"+\
                             str(fourth)+" "+str(third)+" "+zettel+ver+\
-                                ems_text +str(tech) +" "+str(Flammpunkt)+" c.c."+\
+                                ems_text +str(tech) +" "+str(Flammpunkt)+" c.c."+p_value_text+\
                                    gef+imdgtext+"\n\n"
 
             full_string += data_to_add
