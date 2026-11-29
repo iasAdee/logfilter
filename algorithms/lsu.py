@@ -14,6 +14,7 @@ from statistics import median
 def ocr_to_lines(img):
     text = pytesseract.image_to_string(img, lang="deu+eng", config="--psm 6")
     lines = [l.strip() for l in text.splitlines() if l.strip()]
+    
     return "\n".join(lines)
 
 
@@ -260,7 +261,7 @@ def get_text_from_doc(doc):
         img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
         text = ocr_to_lines(img)
         
-        
+        print(text)
         dates = find_dates(text)
         if(len(dates)>1):
             dates = dates[0]
