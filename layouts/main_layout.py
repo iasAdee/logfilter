@@ -168,10 +168,10 @@ def get_home_layout():
                     color="rgb(185, 210, 209)"
                 ),
                 get_card(
-                    title="Feuerwehrliste DE01",
+                    title="LSU",
                     #description="Fire department list management and reporting",
                     icon="🚒",
-                    page_link="/analysis",
+                    page_link="/lsu",
                     color="rgb(216, 40, 47)"
                 ),
             ], style={

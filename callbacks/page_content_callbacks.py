@@ -6,15 +6,144 @@ import fitz
 from algorithms.pdf import calculate_pdf_scores
 from algorithms.ocrllm import get_results
 from algorithms.pal_pick_logic import get_results
+from algorithms.lsu import get_text_from_doc
 import base64
 import logging
 from dash import ctx
 
 
+CARD_STYLE = {
+            "backgroundColor": "white",
+            "borderRadius": "12px",
+            "padding": "20px",
+            "marginBottom": "25px",
+            "boxShadow": "0 2px 8px rgba(0,0,0,0.08)",
+            "border": "1px solid #e5e7eb",
+        }
+HEADER_STYLE = {
+    "background": "linear-gradient(135deg, rgb(110, 149, 178) 0%, rgb(80, 117, 141) 100%)",
+    "padding": "30px",
+    "borderRadius": "12px",
+    "marginBottom": "25px",
+    "boxShadow": "0 2px 8px rgba(0,0,0,0.08)",
+}
+
 
 def register_page_content_callbacks(app, data_manager):
     """Register callbacks that populate page content with uploaded data."""
 
+
+    # Analysis Page Content
+    @app.callback(
+        Output("results-lsu", "data"),
+        Output('table-page-lsu', 'children'),
+        Input('Process_pdf', 'n_clicks'),  
+        State('uploaded-cache-key', 'data'),
+        State('url', 'pathname'),
+        prevent_initial_call=True
+    )
+    def update_visualization_content(nclick, cache_key, pathname):
+        
+        if not nclick:
+            raise dash.exceptions.PreventUpdate
+        
+        if pathname != '/lsu':
+            raise dash.exceptions.PreventUpdate
+        
+        if not cache_key:
+            return pd.DataFrame().to_dict('records'),html.Div([
+                html.Div([
+                    html.Div("📊", style={'fontSize': '48px', 'marginBottom': '20px'}),
+                    html.H3("Keine Daten verfügbar", style={
+                        'color': 'rgb(75, 75, 75)',
+                        'marginBottom': '10px'
+                    }),
+                    html.P("Bitte laden Sie eine PDF-Datei von der Startseite hoch.", style={
+                        'color': 'rgb(124, 124, 124)',
+                        'fontSize': '14px'
+                    })
+                ], style={
+                    'textAlign': 'center',
+                    'padding': '60px 20px',
+                    'backgroundColor': 'rgb(255, 255, 255)',
+                    'borderRadius': '12px',
+                    'border': '2px dashed rgb(208, 208, 208)',
+                    'maxWidth': '500px',
+                    'margin': '40px auto'
+                })
+            ])
+        
+        print("Cache key for image processing: ", cache_key)
+        if isinstance(cache_key, list):
+            ls = []
+            keys = []
+            for key in cache_key:
+                print(f"Processing data for: {key}")
+                obj = data_manager.get_data(key)
+                pdf_doc = fitz.open(stream=obj["bytes"], filetype="pdf")
+                text1 = get_text_from_doc(pdf_doc)
+                for i, val in enumerate(text1):
+                    if(i%2 == 0):
+                        ls.append(list(text1[val].values())[:-1])
+                        #print(val, text1[val])
+                        break
+                keys = list(text1["page_0"].keys())[:-1]
+                
+            df = pd.DataFrame(ls, columns=keys)#.drop(columns="raw_text")
+        else:
+            obj = data_manager.get_data(cache_key)
+            pdf_doc = fitz.open(stream=obj["bytes"], filetype="pdf")
+            text1 = get_text_from_doc(pdf_doc)
+            df = pd.DataFrame(list(text1["page_0"].values())[:-1], columns=list(text1["page_0"].keys()[:-1]))#.drop(columns="raw_text")
+        
+        print(df)
+        childern =html.Div(
+                    [
+                        html.Div(
+                        [
+                            html.H4("Data Preview"),
+                            dash_table.DataTable(
+                                id='page-datatable_lsu',
+                                columns=[{'name': c, 'id': c} for c in df.columns],
+                                data=df.to_dict('records'),
+                                page_current=0,
+                                page_size=5,
+                                page_action='native',
+                                sort_action='native',
+                                filter_action='native',
+                                # ...all your existing style_* arguments...
+                            ),
+                        ],
+                        style=CARD_STYLE,
+                    )
+                    ],
+                    style=CARD_STYLE,
+                ),
+        
+        #print(df.to_dict("records"))
+        return df.to_dict("records"), childern
+        
+   
+   
+    @app.callback(
+            Output("download-dataframe-lsu", "data"),
+            Input("download_lsu", "n_clicks"),
+            State("results-lsu", "data"), 
+            prevent_initial_call=True,
+        )
+    def download_lsu_data(n_clicks, data):
+
+        if not data:
+            raise dash.exceptions.PreventUpdate
+
+        df = pd.DataFrame(data)
+
+        return dcc.send_data_frame(
+            df.to_csv,
+            "lsu_results.csv",
+            index=False
+        )     
+  
 
     @app.callback(
         Output("pal_pick_data", "data"),
@@ -34,6 +163,7 @@ def register_page_content_callbacks(app, data_manager):
             "pal_pick_results.csv",
             index=False
         )
+        
     @app.callback(
         Output("results-table", "data"),
         Output("current-page", "data"),
@@ -133,22 +263,7 @@ def register_page_content_callbacks(app, data_manager):
                     'margin': '40px auto'
                 })
             ])#,dash.no_update
-        
-        CARD_STYLE = {
-            "backgroundColor": "white",
-            "borderRadius": "12px",
-            "padding": "20px",
-            "marginBottom": "25px",
-            "boxShadow": "0 2px 8px rgba(0,0,0,0.08)",
-            "border": "1px solid #e5e7eb",
-        }
-        HEADER_STYLE = {
-            "background": "linear-gradient(135deg, rgb(110, 149, 178) 0%, rgb(80, 117, 141) 100%)",
-            "padding": "30px",
-            "borderRadius": "12px",
-            "marginBottom": "25px",
-            "boxShadow": "0 2px 8px rgba(0,0,0,0.08)",
-        }
+    
         # Generate analysis
         if(len(df) > 0):
             data_req,fig,fig2, fig3,fig4,fig5,fig6,fig7,fig8, fig10,fig20, data1, data2 = get_results(df)

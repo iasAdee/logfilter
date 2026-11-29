@@ -353,3 +353,38 @@ def get_table_page_layout():
             html.Div(id='table-page-content')
         ])
     ], style={'maxWidth': '1200px', 'margin': '0 auto', 'padding': '20px'})
+
+### LSU page layout
+def get_lsu_page_layout():
+    """Layout for View Data Table page."""
+    return html.Div([
+        get_page_header("📋 View Data Table", "📋", "Browse your uploaded data"),
+        
+        html.Button(
+                "Process_pdf",
+                id="Process_pdf",
+                n_clicks=0,
+                style={
+                    'padding': '10px 24px',
+                    'fontSize': '16px',
+                    'cursor': 'pointer'
+                }
+            ),
+        html.Hr(),
+        html.Div([
+            html.Div(id='table-page-lsu', children=[
+                html.Button(
+                                "LSU file speichern",
+                                id="download_lsu",
+                                n_clicks=0,
+                                style={
+                                    'padding': '10px 24px',
+                                    'fontSize': '16px',
+                                    'cursor': 'pointer'
+                                }
+                            ),
+                
+            ], style={'display':'flex', 'gap':'12px', 'alignItems':'center', 'marginBottom': '20px'}),
+            html.Div(id='table-page-lsu')
+        ])
+    ], style={'maxWidth': '1200px', 'margin': '0 auto', 'padding': '20px'})

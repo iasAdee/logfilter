@@ -5,7 +5,8 @@ from layouts.page_layouts import (
     get_cleaning_page_layout,
     get_export_page_layout,
     get_ml_page_layout,
-    get_table_page_layout
+    get_table_page_layout,
+    get_lsu_page_layout
 )
 from layouts.login_layout import login_layout
 from layouts.main_layout import get_home_layout
@@ -25,7 +26,7 @@ def register_routing_callbacks(app):
         if not logged_in:
             return login_layout()
         
-        print(pathname)
+        #print(pathname)
 
         # ✅ Logged in → normal routing
         if pathname in ['/', '/home']:
@@ -45,5 +46,9 @@ def register_routing_callbacks(app):
 
         elif pathname == '/table':
             return get_table_page_layout()
+        elif pathname == '/lsu':
+            return get_lsu_page_layout()
+        
+        
 
         return html.Div("404 - Page not found")

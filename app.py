@@ -38,8 +38,10 @@ app.layout = html.Div([
     dcc.Store(id='uploaded-cache-key'),
 	dcc.Store(id="stored_results"),
     dcc.Store(id="results-table"),
+    dcc.Store(id="results-lsu"),
     dcc.Store(id="data_full"),
 	dcc.Download(id="download-dataframe-pdf"),
+    dcc.Download(id="download-dataframe-lsu"),
     #dcc.Download(id="pal_pick_data"),
     html.Div(id='page-content')
 ])
