@@ -358,7 +358,7 @@ def get_table_page_layout():
 def get_lsu_page_layout():
     """Layout for View Data Table page."""
     return html.Div([
-        get_page_header("📋 View Data Table", "📋", "Browse your uploaded data"),
+        get_page_header("📋 Datentabelle anzeigen", "📋", "Durchsuche hochgeladene Daten"),
         
         html.Button(
                 "Process_pdf",
