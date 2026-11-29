@@ -1,13 +1,20 @@
 import fitz  # PyMuPDF
-import easyocr
+#import easyocr
+import pytesseract
 import numpy as np
 from statistics import median
 
-reader = easyocr.Reader(["de", "en"])
+#reader = easyocr.Reader(["de", "en"])
 
-def ocr_to_lines(img):
+"""def ocr_to_lines(img):
     results = reader.readtext(img, detail=0)   # detail=0 -> list of strings only
-    return "\n".join(results)
+    return "\n".join(results)"""
+    
+    
+def ocr_to_lines(img):
+    text = pytesseract.image_to_string(img, lang="deu+eng", config="--psm 6")
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    return "\n".join(lines)
 
 
 import re
