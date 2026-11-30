@@ -260,7 +260,7 @@ def get_text_from_doc(doc):
         img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
         text = ocr_to_lines(img)
         
-        print(text)
+        #print(text)
         dates = find_dates(text)
         if(len(dates)>1):
             dates = dates[0]
