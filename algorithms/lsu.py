@@ -142,28 +142,42 @@ def norm(s):
     return "".join(c for c in s if not unicodedata.combining(c))     # ä -> a
 
 
-# exact stems (substring match on normalized text)
-STEMS = ["stellpl", "geratkosten", "geratekosten", "energiekosten", "lagermiete",
-         "auslagen", "verbrauchsmaterial", "personalkosten"]
-# full words for the fuzzy fallback (covers OCR typos)
-WORDS = ["stellplatze", "geratekosten", "energiekosten", "lagermiete",
-         "auslagen", "verbrauchsmaterial", "personalkosten"]
+STEMS = [
+    "stellpl", "geratkosten", "geratekosten",
+    "energiekosten", "lagermiete", "auslagen",
+    "verbrauchsmaterial", "personalkosten"
+]
+
+WORDS = [
+    "stellplatze", "geratekosten", "energiekosten",
+    "lagermiete", "auslagen", "verbrauchsmaterial",
+    "personalkosten"
+]
 
 def get_Beschreibung(text, threshold=0.85):
     text = text.replace("\\n", "\n")
     lines = text.split("\n")
 
-    # 1) exact stem match
+    # 1. Exact stem match
     for line in lines:
         n = norm(line)
-        if any(k in n for k in STEMS):
-            return line.strip()
 
-    # 2) fuzzy match per word (handles typos like 'Gerätekosfen')
+        for keyword in STEMS:
+            if keyword in n:
+                return keyword
+
+    # 2. Fuzzy match
     for line in lines:
-        for token in norm(line).split():
-            if len(token) >= 5 and any(SequenceMatcher(None, token, w).ratio() >= threshold for w in WORDS):
-                return line.strip()
+        tokens = norm(line).split()
+
+        for token in tokens:
+            if len(token) < 5:
+                continue
+
+            for keyword in WORDS:
+                if SequenceMatcher(None, token, keyword).ratio() >= threshold:
+                    return keyword
+
     return None
         
 
