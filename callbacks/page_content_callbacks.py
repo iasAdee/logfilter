@@ -94,6 +94,8 @@ def register_page_content_callbacks(app, data_manager):
             obj = data_manager.get_data(cache_key)
             pdf_doc = fitz.open(stream=obj["bytes"], filetype="pdf")
             text1 = get_text_from_doc(pdf_doc)
+            
+            print(text1)
             df = pd.DataFrame(list(text1["page_0"].values())[:-1], columns=list(text1["page_0"].keys()[:-1]))#.drop(columns="raw_text")
         
         print(df)

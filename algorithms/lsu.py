@@ -14,7 +14,6 @@ from statistics import median
 def ocr_to_lines(img):
     text = pytesseract.image_to_string(img, lang="deu+eng", config="--psm 6")
     lines = [l.strip() for l in text.splitlines() if l.strip()]
-    
     return "\n".join(lines)
 
 
@@ -275,6 +274,8 @@ def get_text_from_doc(doc):
         invoice =get_invoice_no(text)
         company_abrev = get_company_code(text, threshold=0.85)
         lager =number_after_motorstrasse(text)
+        
+        
         if(lager):
             pass
         else:
