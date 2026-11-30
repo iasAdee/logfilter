@@ -95,8 +95,14 @@ def register_page_content_callbacks(app, data_manager):
             pdf_doc = fitz.open(stream=obj["bytes"], filetype="pdf")
             text1 = get_text_from_doc(pdf_doc)
             
-            print(text1)
-            df = pd.DataFrame(list(text1["page_0"].values())[:-1], columns=list(text1["page_0"].keys()[:-1]))#.drop(columns="raw_text")
+            #print(text1)
+            #df = pd.DataFrame(list(text1["page_0"].values())[:-1], columns=list(text1["page_0"].keys()[:-1]))#.drop(columns="raw_text")
+            page = text1["page_0"]
+            row = {k: v for k, v in page.items() if k != "raw_text"}
+            df = pd.DataFrame([row])
+
+            # for all pages:
+            #df = pd.DataFrame([{k: v for k, v in p.items() if k != "raw_text"} for p in text1.values()])
         
         print(df)
         childern =html.Div(
