@@ -115,7 +115,7 @@ def register_page_content_callbacks(app, data_manager):
                                 columns=[{'name': c, 'id': c} for c in df.columns],
                                 data=df.to_dict('records'),
                                 page_current=0,
-                                page_size=5,
+                                page_size=10,
                                 page_action='native',
                                 sort_action='native',
                                 filter_action='native',
