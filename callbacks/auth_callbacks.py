@@ -13,7 +13,7 @@ def register_auth_callbacks(app):
     )
     def login(n_clicks, username, password):
         # 🔐 Replace with real auth later
-        if username == "admin" and password == "admin":
+        if username == "log" and password == "l0g27!":
             return {'logged_in': True}, ""
 
         return {'logged_in': False}, "Ungültige Anmeldedaten"

@@ -302,6 +302,7 @@ def get_text_from_doc(doc):
                                    "Gesamtsumme": total, 
                                    "raw_text": text
                                    }
+        break
              
 
     return pages_data
