@@ -156,21 +156,23 @@ WORDS = [
 
 def get_Beschreibung(text, threshold=0.85):
     text = text.replace("\\n", "\n")
-    lines = text.split("\n")
 
-    # 1. Exact stem match
-    for line in lines:
+    for line in text.splitlines():
         n = norm(line)
 
-        for keyword in STEMS:
-            if keyword in n:
-                return keyword
+        # 1. Match stems and return their corresponding full keyword
+        for stem in STEMS:
+            if stem in n:
+                if stem == "stellpl":
+                    return "stellplatze"
 
-    # 2. Fuzzy match
-    for line in lines:
-        tokens = norm(line).split()
+                if stem == "geratkosten":
+                    return "geratekosten"
 
-        for token in tokens:
+                return stem
+
+        # 2. Fuzzy matching
+        for token in n.split():
             if len(token) < 5:
                 continue
 
